@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Food Duel — pick one</title>
+<meta name="description" content="Two dishes. Pick the one you'd rather eat. The winner stays, the other is replaced.">
+<meta property="og:title" content="Food Duel">
+<meta property="og:description" content="Two dishes. Pick one. The winner stays.">
+<meta name="theme-color" content="#ffffff">
+<link rel="stylesheet" href="style.css?v=9ae39dd2">
+<script>
+try{var t=localStorage.getItem("foodduel.theme");document.documentElement.dataset.theme=t==="dark"?"dark":"light";}catch(e){}
+</script>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='88'>🍽️</text></svg>">
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4019427547047336"
+     crossorigin="anonymous"></script>
+<link rel="canonical" href="https://yumzo.top/">
+<meta property="og:url" content="https://yumzo.top/">
+<meta property="og:site_name" content="Food Duel">
+<meta property="og:image" content="https://yumzo.top/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://yumzo.top/og.jpg">
+<meta name="robots" content="index,follow">
+<link rel="alternate" hreflang="en" href="https://yumzo.top/?lang=en">
+<link rel="alternate" hreflang="es" href="https://yumzo.top/?lang=es">
+<link rel="alternate" hreflang="fr" href="https://yumzo.top/?lang=fr">
+<link rel="alternate" hreflang="de" href="https://yumzo.top/?lang=de">
+<link rel="alternate" hreflang="pt" href="https://yumzo.top/?lang=pt">
+<link rel="alternate" hreflang="ja" href="https://yumzo.top/?lang=ja">
+<link rel="alternate" hreflang="ko" href="https://yumzo.top/?lang=ko">
+<link rel="alternate" hreflang="ru" href="https://yumzo.top/?lang=ru">
+<link rel="alternate" hreflang="ar" href="https://yumzo.top/?lang=ar">
+<link rel="alternate" hreflang="zh" href="https://yumzo.top/?lang=zh">
+<link rel="alternate" hreflang="x-default" href="https://yumzo.top/">
+</head>
+<body>
+<canvas id="bgfx" aria-hidden="true"></canvas>
+
+<header class="bar">
+  <a class="wordmark" href="./">food<i>·</i>duel</a>
+  <div class="bar-right">
+    <button class="theme" id="themeBtn" type="button" aria-label="Dark mode">☾</button>
+    <select id="lang" class="lang" aria-label="Language">
+    <option value="en">English</option>
+    <option value="es">Español</option>
+    <option value="fr">Français</option>
+    <option value="de">Deutsch</option>
+    <option value="pt">Português</option>
+    <option value="ja">日本語</option>
+    <option value="ko">한국어</option>
+    <option value="ru">Русский</option>
+    <option value="ar">العربية</option>
+    <option value="zh">中文</option>
+    </select>
+  </div>
+</header>
+
+<main class="arena">
+  <button class="card" id="cardA" type="button">
+    <div class="frame"><img id="imgA" alt=""></div>
+    <div class="name" id="nameA"></div>
+  </button>
+
+  <div class="or" aria-hidden="true">VS</div>
+
+  <button class="card" id="cardB" type="button">
+    <div class="frame"><img id="imgB" alt=""></div>
+    <div class="name" id="nameB"></div>
+  </button>
+</main>
+
+<div class="boot hide" id="boot">
+  <div class="boot-inner">
+    <div class="boot-title">准备中…</div>
+    <div class="boot-bar"><i id="bootFill"></i></div>
+    <div class="boot-text" id="bootText">加载图片 0/11</div>
+  </div>
+</div>
+
+<section class="results" id="results">
+  <h2 id="resTitle">Your picks</h2>
+  <p class="lead" id="resLead"></p>
+  <div class="res-grid" id="resGrid"></div>
+  <div class="res-actions">
+    <button class="ghost big" id="againBtn">Play again</button>
+    <button class="solid big" id="buyBtn">Get the recipe pack</button>
+  </div>
+  <p class="tiny" id="resFoot"></p>
+</section>
+
+<div class="ad" id="adTop" aria-hidden="true"></div>
+
+  <p class="teaser">New here? <a class="link" href="guide.html">How it works</a> · <a href="guide.html#dishes">All 56 dishes</a></p>
+  <!-- 广告位：AdSense 审核通过后把 <ins class="adsbygoogle"> 代码粘在这里 -->
+  <div class="ad-slot" id="adSlot" aria-hidden="true"></div>
+  <footer class="foot">
+  <nav>
+    <button class="link" id="suggestBtn" data-i="suggest">Suggest a dish</button>
+    <span class="dot">·</span>
+    <button class="link" id="aboutBtn" data-i="about">About</button>
+    <span class="dot">·</span>
+    <a class="link" href="feedback.html" data-i="feedback">Feedback</a>
+    <span class="dot">·</span>
+    <a class="link" href="thanks.html" data-i="credits">Credits</a>
+    <span class="dot">·</span>
+    <a class="link" href="privacy.html">Privacy</a>
+    <span class="dot">·</span>
+    <a class="link" href="guide.html">Guide</a>
+  </nav>
+</footer>
+
+<!-- Suggest a dish -->
+<div class="modal" id="suggestModal" hidden>
+  <div class="sheet">
+    <h3 data-i="suggestTitle">Suggest a dish</h3>
+    <p class="sub" data-i="suggestSub">What should be on the board?</p>
+    <label><span data-i="fName">Dish name</span><input id="fName" maxlength="60" autocomplete="off"></label>
+    <div class="actions">
+      <button class="ghost" id="suggestCancel" data-i="cancel">Cancel</button>
+      <button class="solid" id="suggestSend" data-i="send">Send</button>
+    </div>
+    <p class="tiny" id="suggestTip"></p>
+  </div>
+</div>
+
+<!-- About -->
+<div class="modal" id="aboutModal" hidden>
+  <div class="sheet">
+    <h3 data-i="aboutTitle">About</h3>
+    <p class="sub" data-i="aboutBody">Two dishes, one pick. No account, no server, nothing to sign up for.</p>
+    <ul class="legal">
+      <li data-i="legal1"></li>
+      <li data-i="legal2"></li>
+      <li data-i="legal3"></li>
+      <li data-i="legal4"></li>
+    </ul>
+    <p class="sub"><a href="thanks.html" data-i="creditsLink">Photo credits</a></p>
+    <div class="actions"><button class="solid" id="aboutClose" data-i="ok">OK</button></div>
+  </div>
+</div>
+
+<!-- Recipe nudge (rare, non-intrusive) -->
+</div>
+
+<script>window.ASSET_V="d361b5f9";</script><script src="data.js?v=9ae39dd2"></script>
+<script src="app.js?v=9ae39dd2"></script>
+<!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "9725026890ec4297a750a7da7ab00881"}'></script><!-- End Cloudflare Web Analytics -->
+
+  <!-- 购买弹窗 -->
+  <div class="buy" id="buy" hidden>
+    <div class="buy-card">
+      <button class="buy-x" id="buyClose" aria-label="Close">&times;</button>
+      <div class="buy-head">
+        <div class="buy-kicker" id="buyKicker">RECIPE PACK</div>
+        <h3 class="buy-title" id="buyTitle">20 World Recipes</h3>
+        <div class="buy-sub" id="buySub">110-page PDF · instant download</div>
+      </div>
+      <div class="buy-qr-wrap">
+        <img class="buy-qr" id="buyQr" alt="Payment QR" hidden>
+        <div class="buy-soon" id="buySoon">Coming soon</div>
+      </div>
+      <ol class="buy-steps" id="buySteps"></ol>
+      <div class="buy-price"><span id="buyCur">¥</span><span id="buyNum">9.9</span></div>
+      <a class="solid big buy-go" id="buyGo" hidden target="_blank" rel="noopener">Open payment page</a>
+    </div>
+  </div>
+  <script src="sugar-glass-bg.js" defer></script>
+</body>
+</html>
