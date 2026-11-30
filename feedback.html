@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Feedback — Food Duel</title>
+<meta name="theme-color" content="#fcf0e1">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='88'>🍽️</text></svg>">
+<style>
+:root{
+  --bg:#fcf0e1; --paper:#fffdfa; --ink:#241a12; --muted:#917f70;
+  --line:#f2dfcb; --accent:#c2581f; --shadow:rgba(96,58,30,.16);
+}
+html[data-theme="dark"]{
+  --bg:#15100c; --paper:#1e1813; --ink:#f5ece2; --muted:#a2907f;
+  --line:#33281e; --accent:#ff9558; --shadow:rgba(0,0,0,.55);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);min-height:100vh;
+  font-family:ui-sans-serif,-apple-system,"Segoe UI",Inter,"Hiragino Sans",Arial,sans-serif;
+  -webkit-font-smoothing:antialiased;transition:background .4s,color .4s}
+.wrap{max-width:620px;margin:0 auto;padding:26px 22px 60px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:26px}
+.back{color:var(--muted);text-decoration:none;font-size:13px}
+.back:hover{color:var(--accent)}
+.pick{display:flex;gap:10px}
+select{font-family:inherit;font-size:12.5px;color:var(--muted);background:transparent;
+  border:0;border-bottom:1px solid var(--line);padding:3px 2px;cursor:pointer}
+select:focus{outline:none;border-bottom-color:var(--accent)}
+h1{font-size:24px;letter-spacing:-.01em;margin:0 0 8px}
+.lead{color:var(--muted);font-size:13.5px;line-height:1.6;margin:0 0 22px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:18px;
+  padding:22px;box-shadow:0 20px 44px -30px var(--shadow)}
+label{display:block;margin-bottom:16px;font-size:12.5px;color:var(--muted)}
+label span{display:block;margin-bottom:6px}
+textarea,input{width:100%;font-family:inherit;font-size:14px;color:var(--ink);
+  background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:11px 12px;
+  transition:border-color .25s,box-shadow .25s}
+textarea{min-height:120px;resize:vertical;line-height:1.55}
+textarea:focus,input:focus{outline:none;border-color:var(--accent);
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 14%,transparent)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+button{font-family:inherit;cursor:pointer;border-radius:999px;font-size:13.5px;
+  padding:11px 22px;border:0;background:var(--accent);color:#fff;font-weight:600;
+  transition:transform .18s,filter .18s}
+button:hover{filter:brightness(1.07);transform:translateY(-1px)}
+button:active{transform:scale(.97)}
+.hint{font-size:11.5px;color:var(--muted)}
+.tip{margin:14px 0 0;font-size:12.5px;line-height:1.6;color:var(--muted);display:none}
+.tip.show{display:block}
+.tip a{color:var(--accent)}
+</style>
+<link rel="canonical" href="https://yum.me/feedback.html">
+<meta property="og:url" content="https://yum.me/feedback.html">
+<meta property="og:site_name" content="Food Duel">
+<meta property="og:image" content="https://yum.me/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://yum.me/og.jpg">
+<meta name="robots" content="index,follow">
+</head>
+<body>
+<div class="wrap">
+  <div class="bar">
+    <a class="back" href="./" id="backLink">← Food Duel</a>
+    <select id="lang" aria-label="Language">
+      <option value="en">English</option><option value="es">Español</option>
+      <option value="fr">Français</option><option value="de">Deutsch</option>
+      <option value="pt">Português</option><option value="ja">日本語</option>
+      <option value="ko">한국어</option><option value="ru">Русский</option>
+      <option value="ar">العربية</option><option value="zh">中文</option>
+    </select>
+  </div>
+
+  <h1 id="title">Tell us what's wrong</h1>
+  <p class="lead" id="lead">Wrong photo, bad name, missing dish, broken layout — anything helps.</p>
+
+  <div class="card">
+    <label><span id="lMsg">Your message</span>
+      <textarea id="msg" maxlength="800"></textarea></label>
+    <label><span id="lMail">Email (optional, so we can reply)</span>
+      <input id="mail" type="email" maxlength="120" autocomplete="email"></label>
+    <div class="row">
+      <span class="hint" id="hint">No account needed.</span>
+      <button id="send">Send</button>
+    </div>
+    <p class="tip" id="tip"></p>
+  </div>
+</div>
+
+<script>
+(() => {
+  const T = {
+    en:{title:"Tell us what's wrong", lead:"Wrong photo, bad name, missing dish, broken layout — anything helps.",
+        msg:"Your message", mail:"Email (optional, so we can reply)", send:"Send", hint:"No account needed.",
+        need:"Write something first.", copied:"Copied to clipboard. There is no server yet — paste it to the author or send by email:",
+        back:"← Food Duel"},
+    es:{title:"Dinos qué falla", lead:"Foto equivocada, nombre raro, plato que falta, algo roto — todo ayuda.",
+        msg:"Tu mensaje", mail:"Correo (opcional, para responderte)", send:"Enviar", hint:"Sin registro.",
+        need:"Escribe algo primero.", copied:"Copiado. Aún no hay servidor: pégalo o envíalo por correo:",
+        back:"← Food Duel"},
+    fr:{title:"Dites-nous ce qui cloche", lead:"Mauvaise photo, nom bizarre, plat manquant, affichage cassé — tout aide.",
+        msg:"Votre message", mail:"E-mail (facultatif, pour répondre)", send:"Envoyer", hint:"Sans compte.",
+        need:"Écrivez d'abord quelque chose.", copied:"Copié. Pas encore de serveur : collez-le ou envoyez-le par e-mail :",
+        back:"← Food Duel"},
+    de:{title:"Sag uns, was nicht stimmt", lead:"Falsches Foto, seltsamer Name, fehlendes Gericht, kaputtes Layout — alles hilft.",
+        msg:"Deine Nachricht", mail:"E-Mail (optional, für Antwort)", send:"Senden", hint:"Kein Konto nötig.",
+        need:"Schreib zuerst etwas.", copied:"Kopiert. Noch kein Server: einfügen oder per E-Mail senden:",
+        back:"← Food Duel"},
+    pt:{title:"Diga o que está errado", lead:"Foto errada, nome estranho, prato faltando, layout quebrado — tudo ajuda.",
+        msg:"Sua mensagem", mail:"E-mail (opcional, para responder)", send:"Enviar", hint:"Sem cadastro.",
+        need:"Escreva algo primeiro.", copied:"Copiado. Ainda sem servidor: cole ou envie por e-mail:",
+        back:"← Food Duel"},
+    ja:{title:"気づいたことを教えてください", lead:"写真が違う、名前が変、料理が足りない、表示が崩れる — 何でも助かります。",
+        msg:"メッセージ", mail:"メール（任意・返信が必要な場合）", send:"送信", hint:"登録は不要です。",
+        need:"まず内容を入力してください。", copied:"コピーしました。サーバー未設置のため、貼り付けかメールで送ってください：",
+        back:"← Food Duel"},
+    ko:{title:"뭐가 잘못됐는지 알려주세요", lead:"사진이 다름, 이름이 이상함, 빠진 음식, 깨진 화면 — 뭐든 도움이 됩니다.",
+        msg:"메시지", mail:"이메일 (선택, 답변용)", send:"보내기", hint:"가입 필요 없음.",
+        need:"내용을 먼저 적어 주세요.", copied:"복사했습니다. 서버가 없으니 붙여넣거나 메일로 보내 주세요:",
+        back:"← Food Duel"},
+    ru:{title:"Расскажите, что не так", lead:"Неверное фото, странное название, не хватает блюда, сломанная верстка — поможет всё.",
+        msg:"Сообщение", mail:"E-mail (необязательно, для ответа)", send:"Отправить", hint:"Без регистрации.",
+        need:"Сначала напишите сообщение.", copied:"Скопировано. Сервера пока нет — вставьте текст или отправьте письмом:",
+        back:"← Food Duel"},
+    ar:{title:"أخبرنا ما الخطأ", lead:"صورة خاطئة، اسم غريب، طبق ناقص، تنسيق مكسور — كل ملاحظة تساعد.",
+        msg:"رسالتك", mail:"البريد (اختياري للرد)", send:"إرسال", hint:"بلا تسجيل.",
+        need:"اكتب شيئًا أولًا.", copied:"تم النسخ. لا يوجد خادم بعد — الصقه أو أرسله بالبريد:",
+        back:"← Food Duel"},
+    zh:{title:"告诉我们哪里不对", lead:"图片错了、名字怪、少了一道菜、页面坏掉——任何一条都有用。",
+        msg:"你的意见", mail:"邮箱（可选，方便回复你）", send:"发送", hint:"不用注册。",
+        need:"先写点内容吧。", copied:"已复制。还没接服务器，可以贴给作者或用邮件发：",
+        back:"← Food Duel"}
+  };
+  const LANGS = Object.keys(T);
+  const $ = id => document.getElementById(id);
+
+  function applyLang(lg) {
+    const t = T[LANGS.includes(lg) ? lg : "en"];
+    document.documentElement.lang = lg;
+    document.documentElement.dir = lg === "ar" ? "rtl" : "ltr";
+    $("title").textContent = t.title;
+    $("lead").textContent = t.lead;
+    $("lMsg").textContent = t.msg;
+    $("lMail").textContent = t.mail;
+    $("send").textContent = t.send;
+    $("hint").textContent = t.hint;
+    $("backLink").textContent = t.back;
+    $("lang").value = LANGS.includes(lg) ? lg : "en";
+    localStorage.setItem("foodduel.lang", lg);
+  }
+
+  const saved = localStorage.getItem("foodduel.lang");
+  const theme = localStorage.getItem("foodduel.theme") ||
+    (window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  document.documentElement.dataset.theme = theme;
+  applyLang(saved || "en");
+
+  $("lang").addEventListener("change", e => applyLang(e.target.value));
+
+  $("send").addEventListener("click", () => {
+    const t = T[document.documentElement.lang] || T.en;
+    const msg = $("msg").value.trim();
+    const tip = $("tip");
+    if (!msg) { tip.textContent = t.need; tip.classList.add("show"); return; }
+    const mail = $("mail").value.trim();
+    const body = mail ? `${msg}\n\n— ${mail}` : msg;
+    const href = "mailto:hello@example.com?subject=" +
+      encodeURIComponent("Food Duel feedback") + "&body=" + encodeURIComponent(body);
+    if (navigator.clipboard) navigator.clipboard.writeText(body).catch(() => {});
+    tip.innerHTML = `${t.copied} <a href="${href}">hello@example.com</a>`;
+    tip.classList.add("show");
+  });
+})();
+</script>
+</body>
+</html>

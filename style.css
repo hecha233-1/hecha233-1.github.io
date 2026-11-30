@@ -1,0 +1,209 @@
+/* Food Duel — warm paper light + night mode, with juice. */
+
+:root{
+  --bg:      #fcf0e1;   /* 淡橙奶油 */
+  --paper:   #fffdfa;
+  --ink:     #241a12;
+  --muted:   #917f70;
+  --line:    #f2dfcb;
+  --tint:    #f8e6d2;
+  --accent:  #c2581f;
+  --shadow:  rgba(96,58,30,.16);
+  --frame-bd:#f1e3d4;
+}
+html[data-theme="dark"]{
+  --bg:      #15100c;
+  --paper:   #1e1813;
+  --ink:     #f5ece2;
+  --muted:   #a2907f;
+  --line:    #33281e;
+  --tint:    #261d16;
+  --accent:  #ff9558;
+  --shadow:  rgba(0,0,0,.55);
+  --frame-bd:#3a2d21;
+}
+
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:ui-sans-serif,-apple-system,"Segoe UI",Inter,"Helvetica Neue",
+    "Hiragino Sans","Noto Sans",Arial,sans-serif;
+  min-height:100vh; display:flex; flex-direction:column;
+  -webkit-tap-highlight-color:transparent;
+  -webkit-font-smoothing:antialiased;
+  transition:background .45s ease,color .45s ease;
+}
+button{font-family:inherit;color:inherit}
+
+/* ---------- top bar ---------- */
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:20px 26px 8px;max-width:1120px;margin:0 auto;width:100%}
+.wordmark{font-size:15px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--ink);text-decoration:none}
+.wordmark i{color:var(--accent);font-style:normal}
+.bar-right{display:flex;align-items:center;gap:14px}
+.lang{border:0;background:transparent;color:var(--muted);font-size:13px;
+  padding:4px 2px;cursor:pointer;border-bottom:1px solid var(--line)}
+.lang:focus{outline:none;border-bottom-color:var(--accent)}
+.theme{border:1px solid var(--line);background:transparent;color:var(--muted);
+  width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:14px;line-height:1;
+  display:flex;align-items:center;justify-content:center;transition:transform .3s,border-color .3s,color .3s}
+.theme:hover{color:var(--accent);border-color:var(--accent);transform:rotate(-14deg)}
+
+/* ---------- arena ---------- */
+.arena{flex:1;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;
+  gap:26px;max-width:1120px;margin:0 auto;width:100%;padding:10px 26px 4px}
+.card{display:flex;flex-direction:column;align-items:stretch;background:none;border:0;
+  padding:0;cursor:pointer;opacity:1;
+  transition:transform .5s cubic-bezier(.34,1.56,.64,1),
+             opacity .34s ease,
+             filter .4s ease;
+  will-change:transform,opacity;transform-origin:50% 55%}
+.frame{width:100%;aspect-ratio:4/3;background:var(--tint);overflow:hidden;
+  display:flex;align-items:center;justify-content:center;
+  border:6px solid var(--paper);border-radius:22px;
+  box-shadow:0 0 0 1px var(--frame-bd), 0 16px 34px -24px var(--shadow);
+  transition:box-shadow .45s ease,border-color .45s ease}
+.frame img{width:100%;height:100%;object-fit:cover;display:block}
+.name{margin-top:16px;font-size:clamp(17px,2.1vw,25px);font-weight:600;line-height:1.25;
+  letter-spacing:-.01em;text-align:center;min-height:2.2em;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;transition:color .3s ease}
+.name .rg{font-size:.52em;font-weight:400;color:var(--muted);margin-top:3px;
+  letter-spacing:.02em;text-transform:uppercase}
+.or{color:var(--muted);opacity:.7;font-size:13px;letter-spacing:.06em;font-style:italic;user-select:none}
+
+/* --- juice: 悬停的一方呼吸，另一方果冻式缩小 --- */
+.card.hot{animation:breathe 3.4s ease-in-out infinite}
+.card.hot .frame{box-shadow:0 0 0 1px var(--accent), 0 26px 48px -26px var(--shadow)}
+.card.hot .name{color:var(--accent)}
+.card.cool{transform:scale(.925);filter:saturate(.9) brightness(.97)}
+html[data-theme="dark"] .card.cool{filter:saturate(.9) brightness(.86)}
+
+@keyframes breathe{
+  0%,100%{transform:translateY(0) scale(1.012)}
+  50%{transform:translateY(-8px) scale(1.022)}
+}
+/* 点击时胜者弹一下 */
+.card.pop .frame{animation:pop .42s cubic-bezier(.34,1.56,.64,1)}
+@keyframes pop{
+  0%{transform:scale(1)}
+  38%{transform:scale(1.045)}
+  100%{transform:scale(1)}
+}
+/* 败者淡出 */
+.card.losing{opacity:0;transform:scale(.975) translateY(2px)}
+.card.enter{animation:fadeIn .42s ease both}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px) scale(.985)}to{opacity:1;transform:none}}
+
+/* ---------- ad ---------- */
+.ad{max-width:1120px;margin:6px auto 0;width:100%;padding:0 26px}
+.ad:empty{display:none}
+.ad>*{min-height:60px}
+
+/* ---------- footer ---------- */
+.foot{padding:18px 26px 26px;display:flex;justify-content:center}
+.foot nav{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:12.5px}
+.foot .dot{opacity:.5}
+.link{background:none;border:0;padding:2px 0;color:var(--muted);font-size:12.5px;
+  text-decoration:none;cursor:pointer;transition:color .25s}
+.link:hover{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+
+/* ---------- modal ---------- */
+.modal{position:fixed;inset:0;background:#2a1a0e66;
+  display:flex;align-items:center;justify-content:center;padding:20px;z-index:40;
+  animation:modalIn .22s ease both}
+html[data-theme="dark"] .modal{background:#000000cc}
+.modal[hidden]{display:none}
+@keyframes modalIn{from{opacity:0}to{opacity:1}}
+.sheet{background:var(--paper);border:1px solid var(--line);border-radius:12px;
+  padding:24px;width:min(440px,100%);max-height:86vh;overflow:auto;
+  box-shadow:0 28px 70px -34px var(--shadow);animation:sheetIn .3s cubic-bezier(.34,1.56,.64,1) both}
+@keyframes sheetIn{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:none}}
+.sheet h3{margin:0 0 6px;font-size:17px;letter-spacing:-.01em}
+.sub{margin:0 0 14px;color:var(--muted);font-size:13px;line-height:1.6}
+.sub a{color:var(--accent)}
+label{display:block;margin:12px 0;font-size:12px;color:var(--muted)}
+label span{display:block;margin-bottom:5px}
+input{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:7px;
+  padding:10px 12px;font-size:14px;color:var(--ink);font-family:inherit;
+  transition:border-color .25s,box-shadow .25s}
+input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 14%,transparent)}
+.actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+.solid{background:var(--accent);color:#fff;border:0;border-radius:999px;padding:10px 18px;
+  font-size:13px;font-weight:600;cursor:pointer;transition:transform .2s,filter .2s}
+.solid:hover{filter:brightness(1.07);transform:translateY(-1px)}
+.solid:active{transform:scale(.97)}
+.ghost{background:none;border:1px solid var(--line);border-radius:999px;padding:10px 18px;
+  font-size:13px;cursor:pointer;color:var(--ink);transition:border-color .2s,transform .2s}
+.ghost:hover{border-color:var(--accent);transform:translateY(-1px)}
+.ghost:active{transform:scale(.97)}
+.tiny{margin:12px 0 0;font-size:11.5px;color:var(--muted);line-height:1.6}
+.legal{margin:0;padding-left:18px;color:var(--ink);opacity:.82;font-size:12.5px;line-height:1.7}
+.legal li{margin-bottom:6px;list-style:disc}
+
+/* ---------- toast ---------- */
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);
+  background:var(--paper);border:1px solid var(--line);border-radius:12px;
+  padding:16px 18px;width:min(420px,calc(100% - 32px));
+  box-shadow:0 22px 56px -26px var(--shadow);z-index:45;
+  animation:toastIn .34s cubic-bezier(.34,1.56,.64,1) both}
+@keyframes toastIn{from{opacity:0;transform:translate(-50%,14px)}to{opacity:1;transform:translate(-50%,0)}}
+.toast[hidden]{display:none}
+.toast p{margin:0 0 12px;font-size:13.5px;line-height:1.5}
+.toast-actions{display:flex;justify-content:flex-end;gap:8px}
+
+/* ---------- mobile ---------- */
+@media (max-width:760px){
+  .bar{padding:14px 16px 4px}
+  .wordmark{font-size:13px}
+  .theme{width:30px;height:30px;font-size:13px}
+  .arena{grid-template-columns:1fr 16px 1fr;gap:6px;padding:6px 10px 0;
+    align-items:center;align-content:center}
+  .frame{aspect-ratio:3/4}
+  .or{font-size:11px;padding-top:0}
+  .name{margin-top:9px;font-size:14px;min-height:2.4em;line-height:1.2}
+  .card.hot{animation:none}
+  .card.hot .frame{box-shadow:0 0 0 1px var(--accent), 0 18px 34px -24px var(--shadow)}
+  .card.cool{transform:scale(.96)}
+  .ad{padding:0 14px;margin-top:4px}
+  .foot{padding:12px 14px 18px}
+  .foot nav{font-size:11.5px;gap:8px}
+  .link{font-size:11.5px}
+}
+@media (max-width:360px){ .name{font-size:12.5px} }
+
+@media (prefers-reduced-motion:reduce){
+  .card.hot{animation:none}
+  .card,.frame,.sheet,.toast{transition:none!important;animation:none!important}
+}
+
+
+/* ---------- results ---------- */
+.results{flex:1;display:none;flex-direction:column;max-width:960px;margin:0 auto;
+  width:100%;padding:8px 26px 10px}
+body.done .results{display:flex}
+body.done .arena{display:none}
+body.done .ad{display:none}
+.results h2{margin:6px 0 2px;font-size:clamp(19px,2.4vw,26px);letter-spacing:-.01em}
+.results .lead{margin:0 0 18px;color:var(--muted);font-size:13px}
+.res-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;
+  justify-content:center;
+  overflow:auto;padding-bottom:6px}
+.res-item{display:flex;flex-direction:column;gap:8px;animation:resIn .45s cubic-bezier(.34,1.56,.64,1) both}
+@keyframes resIn{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
+.res-item .thumb{width:100%;aspect-ratio:1/1;border-radius:16px;overflow:hidden;
+  background:var(--tint);border:5px solid var(--paper);box-shadow:0 0 0 1px var(--frame-bd)}
+.res-item .thumb img{width:100%;height:100%;object-fit:cover}
+.res-item .rname{font-size:13.5px;font-weight:600;line-height:1.25;text-align:center}
+.res-item .rname .rg{display:block;font-weight:400;font-size:10.5px;color:var(--muted);margin-top:2px}
+.res-item .count{font-size:11.5px;color:var(--accent);text-align:center;font-weight:600}
+.res-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:22px 0 4px}
+.big{padding:13px 26px;font-size:14px;border-radius:999px}
+@media (max-width:760px){
+  .results{padding:4px 12px 8px}
+  .res-grid{grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:9px}
+  .res-item .thumb{border-radius:13px;border-width:4px}
+  .res-item .rname{font-size:11.5px}
+  .big{padding:11px 20px;font-size:13px}
+}
